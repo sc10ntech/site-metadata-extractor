@@ -7,6 +7,19 @@ import engadetjsonld from "./fixtures/test_engadget2_jsonld.json";
 import sfgatejsonld from "./fixtures/test_sfgate1_jsonld.json";
 
 describe("Extractor", () => {
+  it("handles malformed JSON-LD without logging page content", () => {
+    const doc = cheerio.load(
+      '<script type="application/ld+json">private-page-fixture</script>',
+    );
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(extractor.jsonld(doc)).toBeNull();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("exists", () => {
     expect(extractor).toBeDefined();
   });

@@ -1,5 +1,24 @@
 # Site Metadata Extractor
 
+## December 23 security maintenance
+
+Malformed JSON-LD still yields a null result. The extractor now keeps parser
+errors out of the console because they can include text from a private page.
+Unsupported language values now use the English stopword file and cache entry
+without logging the supplied value. Synthetic tests cover both cases.
+
+Jest and its coverage tools use scoped Glob and Minimatch overrides. Remove
+them when those parents accept patched releases directly. TypeDoc still calls
+`matchOne`, which Minimatch 11 removed. Keep its compatible dependency until
+TypeDoc migrates. Run `npx typedoc` to check documentation generation.
+
+The npm CLI embedded in the release tools still bundles flagged packages.
+Cheerio also requires older domutils, css-what and parse5 versions. Forcing
+domutils 4 breaks selector calls because it removed the `isTag` export.
+Overrides in this library do not propagate to consumers. Chishiki applies
+its own tested compatibility patch. Recheck when Cheerio or the npm release
+plugin updates those dependencies.
+
 Cleans and extracts a web(site) resource's metadata.
 
 ## Development verification
