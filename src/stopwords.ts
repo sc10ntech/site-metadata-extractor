@@ -22,27 +22,22 @@ const removePunctuation = (content: string) => {
 };
 
 const stopwords = (content: string, lang = "en"): StopWords => {
-  let filePath = getFilePath(lang);
+  // Only bundled two-letter language codes can select a file or a cache key.
+  const language =
+    /^[a-z]{2}$/.test(lang) && fs.existsSync(getFilePath(lang)) ? lang : "en";
   let stopWords: string[];
 
-  if (!fs.existsSync(filePath)) {
-    console.warn(
-      `WARNING: No stopwords file found for '${lang}' - defaulting to English!`,
-    );
-    filePath = getFilePath("en");
-  }
-
-  if (Object.prototype.hasOwnProperty.call(cache, lang)) {
-    stopWords = cache[lang];
+  if (Object.prototype.hasOwnProperty.call(cache, language)) {
+    stopWords = cache[language];
   } else {
     stopWords = fs
-      .readFileSync(filePath)
+      .readFileSync(getFilePath(language))
       .toString()
       .split("\n")
       .filter((str) => {
         return str.length > 0;
       });
-    cache[lang] = stopWords;
+    cache[language] = stopWords;
   }
 
   const strippedInput = removePunctuation(content);

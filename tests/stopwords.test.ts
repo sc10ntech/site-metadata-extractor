@@ -19,6 +19,18 @@ describe("Stop Words", () => {
     expect(data.stopWords).toEqual(["this", "is"]);
   });
 
+  it("keeps unsupported language values out of warnings", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(stopwords("this is fun", "unknown/locale")).toEqual(
+        stopwords("this is fun", "en"),
+      );
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("defaults to english", () => {
     const data = stopwords("this is fun");
     expect(data.wordCount).toEqual(3);

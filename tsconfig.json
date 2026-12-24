@@ -14,7 +14,7 @@
     "strict": true
   },
   "typedocOptions": {
-    "mode": "modules",
+    "entryPoints": ["src/index.ts", "src/extractor.ts"],
     "out": "docs"
   },
   "include": ["src/**/*"],

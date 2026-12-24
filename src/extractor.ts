@@ -724,8 +724,9 @@ const extractor: Extractor = {
       try {
         const parsedJSON: NewsArticle | Article = JSON.parse(jsonldObj);
         return parsedJSON;
-      } catch (e) {
-        console.warn(`Error in jsonld parse - ${e}`);
+      } catch {
+        // A JSON syntax error can include a fragment of the source page.
+        return null;
       }
     }
     return null;
