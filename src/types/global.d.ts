@@ -1,5 +1,5 @@
 /* eslint-disable no-var */
-import type { Cheerio, CheerioAPI } from "cheerio";
+import type { Cheerio, CheerioAPI } from "../../parser";
 import type { AnyNode } from "domhandler";
 import { PageData } from "../index";
 

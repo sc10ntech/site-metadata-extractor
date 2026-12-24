@@ -1,4 +1,4 @@
-import type { Cheerio, CheerioAPI } from "cheerio";
+import type { Cheerio, CheerioAPI } from "../parser";
 import type { AnyNode, Element } from "domhandler";
 import xregexp from "xregexp";
 import stopwords from "./stopwords";

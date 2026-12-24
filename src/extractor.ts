@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Cheerio, CheerioAPI } from "cheerio";
+import type { Cheerio, CheerioAPI } from "../parser";
 import type { AnyNode, Element } from "domhandler";
 import isEqual from "lodash/isEqual";
 import uniq from "lodash/uniq";

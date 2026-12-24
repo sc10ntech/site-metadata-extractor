@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import * as cheerio from "cheerio";
-import type { Cheerio, CheerioAPI, CheerioOptions } from "cheerio";
+import * as cheerio from "../parser";
+import type { Cheerio, CheerioAPI, CheerioOptions } from "../parser";
 import type { AnyNode, Element } from "domhandler";
 import { NewsArticle, Article } from "schema-dts";
 import { URL } from "url";

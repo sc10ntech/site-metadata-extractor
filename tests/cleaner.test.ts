@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import * as cheerio from "../parser";
 import fs from "fs";
 import type { Text } from "domhandler";
 import cleaner from "../src/cleaner";

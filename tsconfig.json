@@ -13,10 +13,6 @@
     "target": "es2018",
     "strict": true
   },
-  "typedocOptions": {
-    "entryPoints": ["src/index.ts", "src/extractor.ts"],
-    "out": "docs"
-  },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
 }
