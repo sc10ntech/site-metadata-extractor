@@ -27,26 +27,52 @@ clean consumer test passes with that dependency tree.
 
 A consumer audit cannot inspect bundled code. Run `npm run audit:parser`
 to check the actual build inputs against the full npm audit. Also run
-`npm audit --omit=dev` and review `npm audit` for tooling risks. Remaining
-direct advisories concern glob, minimatch, postcss-selector-parser, promzard
-and tar bundled with npm inside the release tools. Recheck these when npm
-ships patched dependencies compatible with the release plugin. CI and
-release installs disable dependency lifecycle scripts.
+`npm audit --omit=dev` for consumer dependencies, `npm audit` for the full
+project and `npm audit --prefix tools/release` for the release tools.
 
 ## Development verification
 
 Use Node.js 22.14 or newer in the 22.x line, or Node.js 24.10 or newer.
-Run `npm ci --ignore-scripts`, `npm run semantic-release -- --version`,
-`npm run build`, `npm run lint`, `npm test -- --runInBand`,
-`npm run test:package`, `npm run test:consumer` and `npm run docs`.
-The release check verifies startup without publishing. The consumer check
-installs the tarball outside the repository, checks the bundled versions,
-runs extraction and compiles a strict TypeScript example.
+Run `npm ci --ignore-scripts`, `npm run build`, `npm run lint`,
+`npm test -- --runInBand`, `npm run test:package`, `npm run test:consumer`
+and `npm run docs`. The consumer check installs the tarball outside the
+repository, checks the bundled versions, runs extraction and compiles a
+strict TypeScript example.
 
 TypeDoc reads the public declarations in the flat build output. This avoids
 its directory traversal code that calls the removed Minimatch 10 method
 `matchOne`. The returned Cheerio types ship with the package but belong to
 Cheerio’s API. They are not separate exports of Extractor.
+
+### Release verification after 1.1.5
+
+The old npm plugin installed an additional npm CLI with vulnerable copies of
+tar, glob, minimatch, postcss-selector-parser and promzard. The standard
+Semantic Release 26 package still installs that plugin. We now use Semantic
+Release Core with its commit analyzer, notes generator and GitHub plugin.
+The [pnpm publisher](https://pnpm.io/cli/publish) packs and publishes directly
+to the public npm registry. The library still installs with npm.
+
+The release tools have a separate manifest and lockfile. Dependabot checks
+both directories. After the ordinary build, switch to Node.js 26.15.1 and run
+these commands from the repository root on macOS or Linux.
+
+```sh
+npm ci --prefix tools/release --ignore-scripts
+npm audit --prefix tools/release
+node tools/release/check.mjs
+```
+
+The check verifies version decisions and release notes, restores the original
+manifest, and installs a dry-run tarball. It does not create tags or publish.
+The main-branch [release workflow](.github/workflows/release.yml) keeps
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) and
+requests provenance. The release step uses the workflow’s GitHub token.
+A tooling-only commit normally produces no package. On the next release,
+check the GitHub tag, the public registry version and source commit, and
+install the published package in a clean project. If tagging succeeds but
+publication fails, check the registry and run log before retrying. Never
+reuse a published version or move a tag to a different commit.
 
 ### November 24 dependency maintenance (historical)
 

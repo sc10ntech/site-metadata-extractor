@@ -26,8 +26,6 @@ jobs:
         with:
           node-version: "24.10.0"
           cache: npm
-      - name: Remove prepare script
-        run: npm pkg delete scripts.prepare
       - name: Install dependencies
         run: npm ci --ignore-scripts
       - name: Run tests
@@ -36,7 +34,15 @@ jobs:
         run: npm run build
       - name: Verify the built package
         run: npm run test:package
+      - name: Set up the release runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+          cache: npm
+          cache-dependency-path: tools/release/package-lock.json
+      - name: Install locked release tools
+        run: npm ci --prefix tools/release --ignore-scripts
       - name: Release
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: npx semantic-release
+        run: node tools/release/index.mjs

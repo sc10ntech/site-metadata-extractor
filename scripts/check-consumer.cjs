@@ -16,20 +16,16 @@ function npm(args, cwd) {
 }
 
 try {
-  const [packed] = JSON.parse(
-    npm(["pack", "--pack-destination", dir, "--json"], process.cwd()),
-  );
+  const archive =
+    process.argv[2] ??
+    join(
+      dir,
+      JSON.parse(
+        npm(["pack", "--pack-destination", dir, "--json"], process.cwd()),
+      )[0].filename,
+    );
   writeFileSync(join(dir, "package.json"), '{"private":true}');
-  npm(
-    [
-      "install",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      "./" + packed.filename,
-    ],
-    dir,
-  );
+  npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", archive], dir);
   const root = join(dir, "node_modules/site-metadata-extractor");
   const notices = readFileSync(
     join(root, "parser/THIRD-PARTY.txt"),

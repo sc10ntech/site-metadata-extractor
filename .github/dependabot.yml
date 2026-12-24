@@ -1,11 +1,9 @@
 version: 2
 updates:
 - package-ecosystem: npm
-  directory: "/"
+  directories:
+    - "/"
+    - "/tools/release"
   schedule:
     interval: daily
   open-pull-requests-limit: 10
-  # Version 26 requires Node >=26.13; revisit with a deliberate CI/runtime upgrade.
-  ignore:
-  - dependency-name: semantic-release
-    versions: [">=26.0.0"]
