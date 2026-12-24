@@ -1,5 +1,5 @@
-import * as cheerio from "cheerio";
-import type { Cheerio, CheerioAPI } from "cheerio";
+import * as cheerio from "../parser";
+import type { Cheerio, CheerioAPI } from "../parser";
 import type { AnyNode, Element } from "domhandler";
 
 function getTagName(node: Cheerio<AnyNode>): string {

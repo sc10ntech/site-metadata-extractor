@@ -1,0 +1,9 @@
+{
+  "tsconfig": "tsconfig.docs.json",
+  "entryPoints": ["dist/index.d.ts", "dist/extractor.d.ts"],
+  "out": "docs",
+  "intentionallyNotExported": [
+    "parser/index.d.ts:Cheerio",
+    "parser/index.d.ts:CheerioAPI"
+  ]
+}

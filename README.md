@@ -7,30 +7,48 @@ errors out of the console because they can include text from a private page.
 Unsupported language values now use the English stopword file and cache entry
 without logging the supplied value. Synthetic tests cover both cases.
 
-Jest and its coverage tools use scoped Glob and Minimatch overrides. Remove
-them when those parents accept patched releases directly. TypeDoc still calls
-`matchOne`, which Minimatch 11 removed. Keep its compatible dependency until
-TypeDoc migrates. Run `npx typedoc` to check documentation generation.
+### Parser maintenance after 1.1.4
 
-The npm CLI embedded in the release tools still bundles flagged packages.
-Cheerio also requires older domutils, css-what and parse5 versions. Forcing
-domutils 4 breaks selector calls because it removed the `isTag` export.
-Overrides in this library do not propagate to consumers. Chishiki applies
-its own tested compatibility patch. Recheck when Cheerio or the npm release
-plugin updates those dependencies.
+The library now ships its tested parser and TypeScript declarations. npm only
+honors overrides from the installing project, so ordinary library overrides
+would leave consumers with vulnerable versions. The build uses Cheerio’s
+HTML and XML parsers without its network clients. It pins domutils 4.1.2,
+css-what 8.1.0 and parse5 8.1.1. Cheerio’s selectors still use predicates
+that domutils removed. The build imports those predicates from domhandler
+inside the parser bundle. No installed dependencies are modified.
 
-Cleans and extracts a web(site) resource's metadata.
+The package includes the exact versions and license notices in
+`parser/THIRD-PARTY.txt`. The [boolbase license](https://github.com/fb55/boolbase/blob/master/LICENSE)
+is included separately because that package omits its license file.
+Consumers get parser fixes by updating Extractor. Rebuild and release it
+when a bundled dependency needs a security update. Remove the adapter and
+bundle when Cheerio resolves to safe versions without overrides and the
+clean consumer test passes with that dependency tree.
+
+A consumer audit cannot inspect bundled code. Run `npm run audit:parser`
+to check the actual build inputs against the full npm audit. Also run
+`npm audit --omit=dev` and review `npm audit` for tooling risks. Remaining
+direct advisories concern glob, minimatch, postcss-selector-parser, promzard
+and tar bundled with npm inside the release tools. Recheck these when npm
+ships patched dependencies compatible with the release plugin. CI and
+release installs disable dependency lifecycle scripts.
 
 ## Development verification
 
 Use Node.js 22.14 or newer in the 22.x line, or Node.js 24.10 or newer.
-Run `npm ci`, `npm run semantic-release -- --version`, `npm run lint`,
-`npm run build`, `npm test -- --runInBand` and `npm run test:package`.
-The release-tool version command checks startup without publishing; CI runs it
-on both supported Node versions. The package smoke check verifies the built
-entry point used by consumers, which source-only tests do not cover.
+Run `npm ci --ignore-scripts`, `npm run semantic-release -- --version`,
+`npm run build`, `npm run lint`, `npm test -- --runInBand`,
+`npm run test:package`, `npm run test:consumer` and `npm run docs`.
+The release check verifies startup without publishing. The consumer check
+installs the tarball outside the repository, checks the bundled versions,
+runs extraction and compiles a strict TypeScript example.
 
-### November 24 dependency maintenance
+TypeDoc reads the public declarations in the flat build output. This avoids
+its directory traversal code that calls the removed Minimatch 10 method
+`matchOne`. The returned Cheerio types ship with the package but belong to
+Cheerio’s API. They are not separate exports of Extractor.
+
+### November 24 dependency maintenance (historical)
 
 Semantic Release 26.0.1 failed in the release workflow because it requires Node
 26.13 or newer. Version 25.0.9 restores compatibility with this repository's
